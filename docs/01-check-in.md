@@ -43,8 +43,8 @@ stateDiagram-v2
   Voided --> [*]
 ```
 
-- **Approval is serializable and idempotent.** Two tablets, a double-tap or a network retry all end up as one stamp.
-- **Side effects happen after commit.** Notifications and realtime events go out only after the transaction commits. A customer is never told about a stamp that was rolled back.
+- **Approval is serializable and idempotent.** Two tablets, a double-tap or a network retry all end up as one stamp. Each layer covers a different failure: the idempotency key turns a repeated request into the same result, and the serializable transaction with a row lock stops two different requests from both spending the same card state.
+- **Side effects happen after commit.** The push notification and the wallet update are written to an outbox inside the same transaction, then delivered by a worker that retries. A customer is never told about a stamp that was rolled back, and a crash cannot lose the notice of one that was not. Live socket updates are best effort; the tablet and phone re-sync from a snapshot on reconnect.
 - **Undo is a ledger entry, not a delete.** Voiding a stamp writes a reversal record, so billing usage and analytics stay consistent.
 
 ## Abuse controls

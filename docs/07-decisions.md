@@ -25,12 +25,13 @@ Each entry says what was chosen, what it was weighed against, and the cost that 
 **Chose:** serializable isolation, row locks and idempotency keys on stamp approval and billing events.
 **Over:** in-memory locks or "check, then write".
 **Why:** two API replicas, retries on flaky café Wi-Fi, and double-taps all end in the same place: the database. The guarantee has to live there.
+**How:** idempotency keys are unique constraints in PostgreSQL, not entries in a cache, so they survive a restart and a failover. A serialization conflict is retried automatically; any other error is not.
 **Cost:** serialization retries under contention, which is rare at the scale of one shop counter.
 
 ### 5. Side effects after commit, ledgers instead of deletes
-**Chose:** notifications, realtime events and wallet updates fire only after commit. Undo writes a reversal entry.
+**Chose:** push notifications and wallet updates are written to an outbox in the same transaction as the stamp, and a worker delivers them with retries. Live socket events go out after commit as best effort; the phone and tablet re-sync from a snapshot when they reconnect. Undo writes a reversal entry.
 **Why:** a customer must never see a stamp that was rolled back, and billing usage has to be explainable after an undo.
-**Cost:** an outbox-style step and more rows to keep.
+**Cost:** outbox tables, a delivery worker and more rows to keep. A crash between commit and a socket event can drop that one live update, which the reconnect snapshot repairs.
 
 ### 6. Self-hosted production with a written cloud exit
 **Chose:** Docker Compose on self-managed hosts behind Cloudflare Tunnel, with a warm standby and lease-based failover.

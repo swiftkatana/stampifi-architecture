@@ -1,7 +1,7 @@
 # Deployment and operations
 <sub>[Stampifi architecture](../README.md) › Design doc 5 of 7</sub>
 
-Stampifi is early-stage and run by one engineer. The infrastructure goal is a production-grade setup at near-zero fixed cost: no public inbound ports, automatic failover, real backups, and alerting that reaches a phone. It also needs a clear path to a managed cloud once revenue justifies one.
+Stampifi is early-stage and run by one engineer. The infrastructure goal is a small setup with a low fixed cost that still survives losing a host: no public inbound ports, automatic failover, real backups, and alerting that reaches a phone. It also needs a clear path to a managed cloud once revenue justifies one.
 
 ## Production topology
 
@@ -67,7 +67,10 @@ sequenceDiagram
   Note over S: Traffic now lands on the standby
 ```
 
-The lease means only one host ever thinks it is primary, which avoids split-brain writes. Promotion is automatic. Failing back is a deliberate, runbook-driven step.
+The lease is held in a store outside both hosts, and taking it over is a compare-and-set after it expires, so only one host can hold it. The watchdog also stops the losing side's workers. Promotion is automatic. Failing back is a deliberate, runbook-driven step.
+
+The honest limit, at this stage:
+- **Replication is asynchronous.** A failover can lose the most recent writes that had not reached the standby yet. Synchronous replication would cost write latency on every stamp, which is not worth it yet.
 
 ## Observability and recovery
 

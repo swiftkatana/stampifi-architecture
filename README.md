@@ -8,16 +8,19 @@ It replaces the paper "buy 9, get the 10th free" card. Customers collect stamps 
 | Approved for production on Google Play | In App Store review | Private | The design doc: how it is built and why |
 
 <p align="center">
-  <img src="assets/customer-home.png" width="230" alt="Customer app home screen: loyalty overview with two stamp cards and their progress">
-  &nbsp;&nbsp;
-  <img src="assets/stamp-approved.png" width="230" alt="Customer app confirming a stamp was approved: 9 of 10 stamps collected">
+  <img src="assets/tour/02-cards.png" width="210" alt="Cards list: every card with its progress and the stamps left">
+  &nbsp;
+  <img src="assets/tour/03-card-progress.png" width="210" alt="One card: Harbor Coffee, 4 of 8 stamps, 4 more to a free croissant">
+  &nbsp;
+  <img src="assets/tour/05-onboarding.png" width="210" alt="Onboarding: scan or tap, stamped in seconds">
 </p>
-<p align="center"><sub>Customer app: the loyalty overview, and the moment a stamp lands. Demo shops.</sub></p>
+<p align="center"><b><a href="docs/00-product-tour.md">Product tour</a></b> (all screens, phone and tablet) · <b><a href="deck/stampifi-deck.pdf">Pitch deck</a></b> (9 slides, PDF)</p>
 
 ## Start here
 
 | Time you have | Read |
 |---|---|
+| 30 seconds | The [pitch deck](deck/stampifi-deck.pdf), or the [product tour](docs/00-product-tour.md) |
 | 1 minute | [System at a glance](#system-at-a-glance) and [If you only read one thing](#if-you-only-read-one-thing) |
 | 5 minutes | [Check-in: from scan to stamp](docs/01-check-in.md), then [Key decisions](docs/07-decisions.md) |
 | 15 minutes | All seven [design docs](#design-docs) |
@@ -27,7 +30,7 @@ It replaces the paper "buy 9, get the 10th free" card. Customers collect stamps 
 Four trade-offs that shaped the system:
 
 1. **Correctness lives in the database.** Stamp approval runs in a serializable transaction with an idempotency key, so two tablets, a double-tap or a retry on café Wi-Fi all end as one stamp. [Decision 4](docs/07-decisions.md#4-correctness-at-the-database-not-in-application-locks)
-2. **Side effects only after commit; undo is a ledger entry.** A customer is never told about a stamp that was rolled back, and billing usage stays explainable after an undo. [Decision 5](docs/07-decisions.md#5-side-effects-after-commit-ledgers-instead-of-deletes)
+2. **Side effects through a transactional outbox; undo is a ledger entry.** A customer is never told about a stamp that was rolled back, a crash cannot lose the notice of one that was not, and billing usage stays explainable after an undo. [Decision 5](docs/07-decisions.md#5-side-effects-after-commit-ledgers-instead-of-deletes)
 3. **A modular monolith with process roles.** One codebase and one database for one engineer, split into API, scheduler and billing-worker processes so replicas never duplicate a cron. [Decisions 1 and 7](docs/07-decisions.md#1-modular-monolith-not-microservices)
 4. **Self-hosted, with failover and a written cloud exit.** Near-zero fixed cost, no public inbound ports, lease-based failover, and Terraform for AWS validated in CI but not applied. [Decision 6](docs/07-decisions.md#6-self-hosted-production-with-a-written-cloud-exit)
 
@@ -105,12 +108,13 @@ There is one codebase and one database, deployed as a few process roles. The API
 | Payments | Paddle subscriptions for merchants |
 | Wallet | Apple PassKit (signed .pkpass and the pass web service) and the Google Wallet REST API |
 | Ops | Docker Compose, nginx, Cloudflare Tunnel, warm-standby failover, Sentry, scheduled off-site backups |
-| Testing | Jest across both repos (about 1,300 backend and 2,400 mobile test files), real-Postgres/Redis integration suites, Detox and Maestro end-to-end |
+| Testing | Jest unit suites in both repos, integration suites against real PostgreSQL and Redis, contract tests for provider payloads, Detox and Maestro end-to-end |
 
 ## Design docs
 
 | # | Doc | What it covers |
 |---|---|---|
+| 0 | [Product tour](docs/00-product-tour.md) | The app's screens, phone and tablet, before any architecture |
 | 1 | [Check-in: from scan to stamp](docs/01-check-in.md) | The five-second counter flow, and why a retried tap can never double-stamp |
 | 2 | [Authentication and sessions](docs/02-auth.md) | Firebase phone sign-in exchanged for first-party sessions, roles and ownership checks |
 | 3 | [Wallet pass lifecycle](docs/03-wallet.md) | Apple and Google Wallet passes that stay correct after every stamp and revocation |
