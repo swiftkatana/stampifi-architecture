@@ -1,4 +1,5 @@
 # Authentication and sessions
+<sub>[Stampifi architecture](../README.md) › Design doc 2 of 7</sub>
 
 Customers in a café queue will not create a password. Phone-number sign-in is the only identity most of them will accept, and it also gives every merchant a natural customer key. Stampifi uses Firebase for the hard part, SMS delivery and verification, and keeps everything after that first-party.
 
@@ -57,3 +58,7 @@ stateDiagram-v2
 | Admin | Internal review and support tools |
 
 Authorisation has two layers: a capability check on each route ("can this role call this?"), and an ownership check on each object ("does this merchant own this place?"). Both are declared in one matrix and covered by tests, so a new endpoint without a decision shows up in review instead of shipping open.
+
+---
+
+[← Check-in](01-check-in.md) · [Overview](../README.md) · [Wallet passes →](03-wallet.md)

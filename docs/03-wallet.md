@@ -1,4 +1,5 @@
 # Wallet pass lifecycle
+<sub>[Stampifi architecture](../README.md) › Design doc 3 of 7</sub>
 
 Many customers will never open a loyalty app, but they do open Apple Wallet or Google Wallet. A pass puts the card on the lock screen with no install. The design challenge is that each wallet platform has its own update model, and the pass has to stay correct after every stamp, reward and revocation.
 
@@ -53,3 +54,7 @@ Google keeps the pass object on its side. The backend maps each card to a loyalt
 - Wallet updates run **after** the stamp commits. They never sit inside the stamping transaction, so a slow Apple or Google endpoint can't slow the counter down.
 - Revocations go into a durable queue and a background job drains it with retries. A deleted account's pass is withdrawn even if the provider was down at the time.
 - A revoked or replaced pass is refused at scan time, so a stale copy can't start a stamping session.
+
+---
+
+[← Authentication](02-auth.md) · [Overview](../README.md) · [Billing →](04-billing.md)

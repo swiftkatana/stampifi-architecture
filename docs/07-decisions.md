@@ -1,4 +1,5 @@
 # Key engineering decisions and trade-offs
+<sub>[Stampifi architecture](../README.md) › Design doc 7 of 7</sub>
 
 Each entry says what was chosen, what it was weighed against, and the cost that was accepted.
 
@@ -58,3 +59,7 @@ Each entry says what was chosen, what it was weighed against, and the cost that 
 **Chose:** CI fails on any key missing in any of the six languages.
 **Why:** a missing key shows the raw key to a customer, which in Hebrew or Thai looks like a broken app.
 **Cost:** every string change ships in all six languages at once.
+
+---
+
+[← Internationalisation](06-i18n.md) · [Overview](../README.md)

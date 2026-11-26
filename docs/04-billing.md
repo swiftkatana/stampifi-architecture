@@ -1,4 +1,5 @@
 # Billing and entitlements
+<sub>[Stampifi architecture](../README.md) › Design doc 4 of 7</sub>
 
 Customers use Stampifi free. Merchants pay a monthly subscription. Billing has to be correct in both directions: a paying shop must never lose stamping mid-rush, and a shop that has stopped paying must not keep issuing value. This page covers the concepts. Prices and plan limits are product decisions and live on the website, not here.
 
@@ -40,3 +41,7 @@ flowchart TB
 - Plans are tiers, mapped to a feature catalogue. The app asks "may this merchant do X?", never "is this merchant on plan Y?". That way a new plan or a promotion is a data change, not a code change.
 - Admin grants go through the same entitlement path. Each one carries an idempotency key, so a double-click can't grant twice.
 - Plan changes that would leave a merchant over a limit follow a written policy, decided ahead of time instead of improvised per ticket.
+
+---
+
+[← Wallet passes](03-wallet.md) · [Overview](../README.md) · [Deployment →](05-deployment.md)

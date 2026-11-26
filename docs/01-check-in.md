@@ -1,4 +1,5 @@
 # Check-in: from scan to stamp
+<sub>[Stampifi architecture](../README.md) › Design doc 1 of 7</sub>
 
 Getting a stamp is the moment the whole product exists for. It happens at a busy counter, with a queue, in under five seconds. It is also the only place where value is created, so it is the main target for abuse. The design keeps the happy path to one scan and one tap, and puts every safety check behind that tap.
 
@@ -53,3 +54,7 @@ Stamping is rate-limited, needs an active merchant subscription, and every stamp
 ## Rewards
 
 Progress rolls into reward unlocks. Timed work, such as expiring old rewards, runs in the scheduler process.
+
+---
+
+[Overview](../README.md) · [Authentication →](02-auth.md)

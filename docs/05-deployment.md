@@ -1,4 +1,5 @@
 # Deployment and operations
+<sub>[Stampifi architecture](../README.md) › Design doc 5 of 7</sub>
 
 Stampifi is early-stage and run by one engineer. The infrastructure goal is a production-grade setup at near-zero fixed cost: no public inbound ports, automatic failover, real backups, and alerting that reaches a phone. It also needs a clear path to a managed cloud once revenue justifies one.
 
@@ -32,6 +33,15 @@ flowchart TB
   PG1 -- "streaming replication" --> PG2
   WD -. "health + lease" .-> Primary
   Primary -- "scheduled backups" --> OFF[("Off-site backup copy")]
+
+  classDef edge stroke:#f0883e,stroke-width:2px
+  classDef core stroke:#a371f7,stroke-width:2px
+  classDef data stroke:#3fb950,stroke-width:2px
+  classDef standby stroke:#8b949e,stroke-width:1px,stroke-dasharray:4 3
+  class CF,T1 edge
+  class LB,A1,A2,SCH,BW,MIG core
+  class PG1,R1,OFF data
+  class T2,PG2,WD standby
 ```
 
 - **No inbound ports.** The hosts only dial out to Cloudflare. There is no public IP to scan, and TLS ends at the edge.
@@ -72,3 +82,7 @@ The lease means only one host ever thinks it is primary, which avoids split-brai
 - **CI** on both repos runs the unit and integration suites, dependency security scans, contract tests for external payloads, security gates, and a locale-parity check that fails the build if a translation key is missing in any language.
 - **Mobile releases.** Store builds are produced locally rather than on a paid cloud build service. JavaScript-only fixes ship over the air through a **self-hosted, code-signed update manifest**, so a fix reaches users in minutes without a store review. Native changes go through the stores.
 - **Cloud path.** Terraform for an AWS target (managed database, containers, queue and scheduler) is written and validated in CI but not applied. The move is a planned step for when traffic or revenue justifies the fixed cost.
+
+---
+
+[← Billing](04-billing.md) · [Overview](../README.md) · [Internationalisation →](06-i18n.md)
